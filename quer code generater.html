@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator</title>
+
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #101827, #172554, #312e81);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #6366f1;
+      border-radius: 18px;
+      font-size: 32px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-size: 14px;
+      margin-bottom: 9px;
+      font-weight: bold;
+    }
+
+    textarea {
+      width: 100%;
+      height: 115px;
+      padding: 14px;
+      resize: vertical;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      outline: none;
+      background: #111827;
+      color: white;
+      font-size: 15px;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+    }
+
+    textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .generate-btn {
+      margin-top: 15px;
+      color: white;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+
+    button:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .result {
+      display: none;
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #fff;
+      color: #111827;
+    }
+
+    .result h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .result p {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+      margin: 0 auto 18px;
+      overflow-wrap: anywhere;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .download-btn {
+      background: #16a34a;
+      color: white;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #fecaca;
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 22px 18px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+    <div class="logo">▦</div>
+
+    <h1>QR Code Generator</h1>
+
+    <p class="subtitle">
+      Apna message likho aur seconds mein QR code banao.
+      Scan karne par tumhara message dikhega.
+    </p>
+
+    <label for="message">Your Message</label>
+
+    <textarea
+      id="message"
+      placeholder="Yahan apna message likho...&#10;Example: Hello! Welcome to my website."
+    ></textarea>
+
+    <button class="generate-btn" id="generateBtn">
+      Generate QR Code
+    </button>
+
+    <p class="status" id="status" role="status"></p>
+
+    <section class="result" id="result">
+      <h2>Your QR Code</h2>
+
+      <p>
+        Apne mobile se scan karke message check karo.
+      </p>
+
+      <div id="qrcode"></div>
+
+      <button class="download-btn" id="downloadBtn">
+        Download QR Code
+      </button>
+    </section>
+
+    <div class="footer">
+      Made with HTML, CSS & JavaScript
+    </div>
+  </main>
+
+  <script>
+    const messageInput = document.getElementById("message");
+    const generateBtn = document.getElementById("generateBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const qrContainer = document.getElementById("qrcode");
+    const result = document.getElementById("result");
+    const status = document.getElementById("status");
+
+    function generateQR() {
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        status.textContent = "Pehle apna message likho!";
+        result.style.display = "none";
+        messageInput.focus();
+        return;
+      }
+
+      if (typeof QRCode === "undefined") {
+        status.textContent =
+          "QR library load nahi hui. Internet check karke page reload karo.";
+        return;
+      }
+
+      qrContainer.innerHTML = "";
+      status.textContent = "";
+
+      try {
+        new QRCode(qrContainer, {
+          text: message,
+          width: 220,
+          height: 220,
+          colorDark: "#111827",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        result.style.display = "block";
+      } catch (error) {
+        status.textContent = "QR code generate nahi ho saka.";
+        result.style.display = "none";
+      }
+    }
+
+    function downloadQR() {
+      const canvas = qrContainer.querySelector("canvas");
+      const image = qrContainer.querySelector("img");
+
+      let imageURL = "";
+
+      if (canvas) {
+        imageURL = canvas.toDataURL("image/png");
+      } else if (image && image.src) {
+        imageURL = image.src;
+      }
+
+      if (!imageURL) {
+        status.textContent = "Pehle QR code generate karo.";
+        return;
+      }
+
+      const link = document.createElement("a");
+      link.href = imageURL;
+      link.download = "my-qr-code.png";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    generateBtn.addEventListener("click", generateQR);
+    downloadBtn.addEventListener("click", downloadQR);
+  </script>
+
+</body>
+</html>
